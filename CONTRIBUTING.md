@@ -33,7 +33,14 @@ against a real replicator.
 
 ## Releasing
 
-A release is a manual run of `.github/workflows/publish.yml`. Set `version` in
-`package.json` on `main`, then run the workflow from the Actions tab. It runs
-`npm test` before `npm publish`, and it authenticates through npm trusted
-publishing, so the repository stores no npm token.
+A release is a manual run of `.github/workflows/publish.yml` followed by a
+maintainer's approval. Set `version` in `package.json` on `main`, then run the
+workflow from the Actions tab. It runs `npm test` before `npm stage publish`,
+and it authenticates through npm trusted publishing, so the repository stores
+no npm token. The trusted publisher allows staged publishing only, so the run
+leaves the version staged rather than public. Release it with 2FA:
+
+```bash
+npm stage list jinaga-worker
+npm stage approve <stage-id>
+```

@@ -16,8 +16,8 @@ jobs:
           node-version: 22.x
           registry-url: https://registry.npmjs.org
           cache: npm
-      # Trusted publishing needs npm 11.5.1 or later, and Node 22.x ships npm 10.
-      - run: npm install --global npm@^11.5.1
+      # `npm stage` first shipped in npm 11.15.0, and Node 22.x ships npm 10.
+      - run: npm install --global npm@^11.15.0
       - run: npm ci
       - run: npm test
-      - run: npm publish
+      - run: npm stage publish
