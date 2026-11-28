@@ -38,9 +38,10 @@ maintainer's approval. Set `version` in `package.json` on `main`, then run the
 workflow from the Actions tab. It runs `npm test` before `npm stage publish`,
 and it authenticates through npm trusted publishing, so the repository stores
 no npm token. The trusted publisher allows staged publishing only, so the run
-leaves the version staged rather than public. Release it with 2FA:
+leaves the version staged rather than public. Release it with 2FA. `npx` fetches
+an npm that has the `stage` command:
 
 ```bash
-npm stage list jinaga-worker
-npm stage approve <stage-id>
+npx npm@11 stage list jinaga-worker
+npx npm@11 stage approve <stage-id>
 ```
