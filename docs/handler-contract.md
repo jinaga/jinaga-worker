@@ -83,6 +83,13 @@ handle: async row => {
 }
 ```
 
+**Declare one type per decision, and put detail in fields.** The reviewer on
+`ApplicationApproved` and the reason on `ApplicationRejected` are detail of the
+decision each fact already carries in its type. Each decision's continuation is
+a specification that selects the decision by type, which is why the type is
+what carries it:
+[§4.7 of the specification](https://github.com/jinaga/jinaga-worker/blob/main/design/durable-consumer-spec.md#47-name-the-premises-of-a-completion).
+
 Your specification excludes both, with one `notExists` each. A single outcome is
 spelled `[InvitationMirrored]`, the same way, so there is one spelling however
 many outcomes you have.

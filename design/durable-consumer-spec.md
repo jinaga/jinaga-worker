@@ -717,14 +717,28 @@ those rows can write a decision for it. A handler that reads a premise outside
 `row.result` can also write a different fact on a repeat of one row, which
 content addressing does not collapse.
 
+**Each decision is its own completion type, and its fields carry detail of that
+decision.** What follows an approval and what follows a rejection are different
+processes. Each one is a specification that joins to the decision it continues
+from and selects it by type, so a decision with a continuation of its own is a
+type of its own. Declaring a tuple of completion types is what makes that
+possible (§9, decision 9). A field holds detail — the time the decision was
+taken, the reviewer who took it, the reason it was taken — and the type holds
+the decision.
+
+The rest of the consumer reads a decision the same way. The specification
+excludes the row with one `notExists` per decision type, `defineConsumer`
+checks each declared type against the specification's retiring types, and a
+`stalled` event reports the decision in `completionType` (§2.3).
+
 **The handler's outcome is a function of what it read.** A handler whose
 consumer declares more than one completion type returns the same type on every
 attempt for the same row. Otherwise a re-run of one row stores
 `ApplicationRejected` after `ApplicationApproved` is already in the store; both
 facts are permanent, the row stays retired, and its history carries
-two contradictory decisions. The requirement is on the decision rather than on
-the fact's content: two attempts that write one type with different fields leave
-one decision on the record, which is what §3.3 already expects of
+two contradictory decisions. That is the whole requirement, because the type
+holds the decision: two attempts that write one type with different fields
+leave one decision on the record, which is what §3.3 already expects of
 `completionHash` when it names the fact of a row's latest attempt.
 
 ---
@@ -917,6 +931,15 @@ Settled after the RFC, in the order they were taken:
     reconcile a `notExists` against a replica it has not heard from. Naming the
     premises a decision rested on, and choosing a single writer where a decision
     must be unique, are the application's (§4.7).
+12. **A decision is modelled as a completion type, and its fields carry
+    detail.** Each decision's continuation is a specification that selects the
+    decision by type, so a decision with a continuation of its own is a type of
+    its own. Decision 9 is what makes that possible, by letting a consumer
+    declare one type per decision. A field holds detail of the decision — a
+    time, a reviewer, a reason. This is the handler author's to follow, as the
+    rest of §4.7's outcome requirement is: the library asserts the fact the
+    handler returns and reports its type, and it does not read the fact's
+    fields.
 
 ---
 
