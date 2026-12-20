@@ -98,7 +98,8 @@ export class ConsumerRuntime {
      *
      * It rejects when `subscribeRows` rejects: a structural distribution
      * denial, because a worker not authorized for its own specification should
-     * fail to start rather than idle, or a `FeedTimeoutError` when
+     * fail to start rather than idle, an `HttpError` when the replicator answers
+     * 401 or 403, or a `FeedTimeoutError` when
      * `feedTimeoutMs` is given and the replicator does not answer inside it.
      * The timer is scheduled only after the stream is running, so a rejection
      * leaves nothing behind.

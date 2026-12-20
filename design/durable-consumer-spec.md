@@ -367,12 +367,16 @@ of it when that consumer's turn comes, so the number a caller sets is the wall
 clock the boot path spends. With no bound set, no `feedTimeoutMs` is passed and
 each subscribe waits as long as the replicator takes.
 
-`start()` rejects two ways, and a caller is expected to branch on them.
+`start()` rejects three ways, and a caller is expected to branch on them.
 
 - **`DistributionDeniedError`** — the specification is not authorized. It is
   structural: it will not self-heal, and a worker not authorized for its own
   specification should fail to start rather than idle. Restarting repeats the
   denial until somebody changes a distribution rule.
+- **`HttpError`** — the replicator answered the subscribe with 401 after
+  reauthentication, or refused a feed's stream with 403. jinaga raises it and it
+  reaches the caller unwrapped, with the status in `statusCode`. It repeats
+  until somebody changes the worker's credentials or a distribution rule.
 - **`FeedTimeoutError`** — the replicator did not answer inside
   `startTimeoutMs`, which usually resolves on its own. jinaga raises it and it
   reaches the caller unwrapped. This package's `TimeoutError` means one thing:
@@ -781,6 +785,11 @@ its documentation must carry, because every one of them is silent when violated.
   should be logged, or a worker that is not yet authorized looks exactly like a
   worker with no work. Register `j.onDistributionDiagnostic` at startup and
   deduplicate per `(feed, code)`.
+- **A refusal after start is quiet.** A running feed stream answered 403, or 401
+  after reauthentication, stops. A read answered the same way returns what the
+  replica holds, so the sweep succeeds and `status()` records it as a success. A
+  401 at registration reports a `not-authenticated` diagnostic, which the worker
+  logs as an error once.
 
 ---
 

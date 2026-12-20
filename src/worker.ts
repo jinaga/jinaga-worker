@@ -88,11 +88,12 @@ export interface Worker {
      * A boot path that would rather wait a bounded while sets
      * `startTimeoutMs`, which turns that third outcome into a rejection:
      * jinaga's `FeedTimeoutError`, raised when the replicator does not answer
-     * in time. The two rejections are worth opposite responses — a denial
-     * repeats until somebody changes a distribution rule, while a replicator
-     * that did not answer usually resolves on its own — so it reaches the
-     * caller unwrapped, and this package's `TimeoutError` keeps its one
-     * meaning, a handler that outran `handlerTimeoutMs`. Either rejection
+     * in time. The rejections are worth different responses: a denial repeats
+     * until somebody changes a distribution rule; jinaga's `HttpError`, a 401
+     * or 403 from the replicator, repeats until the credentials or the rule
+     * change; and a replicator that did not answer usually resolves on its own.
+     * So each reaches the caller unwrapped, and this package's `TimeoutError` keeps its one
+     * meaning, a handler that outran `handlerTimeoutMs`. Any rejection
      * leaves nothing running and spends the worker: a caller who wants to
      * retry builds a new one.
      *

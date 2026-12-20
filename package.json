@@ -1,6 +1,6 @@
 {
   "name": "jinaga-worker",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Worker process that services a Jinaga queue",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -32,7 +32,7 @@
     "node": ">=22"
   },
   "peerDependencies": {
-    "jinaga": "^6.17.2"
+    "jinaga": "^7.0.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
