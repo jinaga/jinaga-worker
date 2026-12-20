@@ -63,6 +63,16 @@ that swallows it looks exactly like a worker with no work. The worker registers
 not self-heal as an error. A feed that begins delivering retires its report, so
 a decision raised again later is reported again.
 
+## A refusal after start is quiet
+
+A running feed stream that the replicator answers with 403, or with 401 after
+reauthentication, stops. A sweep's read answered the same way returns what the
+replica already holds, so the sweep succeeds and `status()` records it as a
+success. The worker keeps running on local rows. A 401 at registration reports a
+`not-authenticated` diagnostic, which the worker logs as an error once per
+process. Watch the replicator's own logs for refusals, and restart the worker
+after you correct its credentials or the distribution rule.
+
 ## An unbounded start waits as long as the replicator takes
 
 `subscribeRows` awaits the feed's first response, so a replicator that

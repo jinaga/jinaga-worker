@@ -26,7 +26,7 @@ const page = fs.readFileSync(path.join(repoRoot, PAGE), "utf8");
  * are declared here, and each is the shape its own source gives it.
  */
 const PREAMBLE =
-  `import { DistributionDeniedError, Jinaga } from "jinaga";\n` +
+  `import { DistributionDeniedError, HttpError, Jinaga } from "jinaga";\n` +
   `import { Consumer, createWorker, Logger, Worker } from "${DIST}";\n` +
   `declare const j: Jinaga;\n` +
   `declare const consumers: readonly Consumer[];\n` +

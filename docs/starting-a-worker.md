@@ -29,8 +29,8 @@ They are not independent, and this is the paragraph worth reading twice.
 **With no bound, an unresponsive replicator never reaches the third axis.** The
 subscribe stays pending, and that same pending call is answered when the
 replicator returns. The waiting *is* the retry, and it beats a loop, because
-nothing is torn down and nothing is rebuilt. Only a structural denial reaches
-the third axis in that column; setting a bound is what populates the rest of it.
+nothing is torn down and nothing is rebuilt. Only a refusal reaches the third
+axis in that column; setting a bound is what populates the rest of it.
 
 **A boot path that does not await has already answered the third question.** It
 is serving. It cannot exit on a rejection without taking down routes that are
@@ -102,7 +102,9 @@ async function main(): Promise<void> {
         logger.error(
             error instanceof DistributionDeniedError
                 ? "not authorized for its own specification: a restart repeats this"
-                : "the replicator did not answer inside startTimeoutMs",
+                : error instanceof HttpError
+                    ? `the replicator answered ${error.statusCode}`
+                    : "the worker did not start inside startTimeoutMs",
             { error }
         );
         process.exit(1);
@@ -120,10 +122,11 @@ seconds turns a slow first boot into a crash loop.
 ## Branch on the rejection
 
 A `DistributionDeniedError` repeats until somebody changes a distribution rule.
-A `FeedTimeoutError` usually resolves on its own, and it is the one worth
-retrying.
+An `HttpError` with status 401 or 403 repeats until somebody changes the
+worker's credentials or a distribution rule. A `FeedTimeoutError` usually
+resolves on its own, and it is the one worth retrying.
 
-Both shapes above tell the two apart even though neither retries in process. The
+Both shapes above tell them apart even though neither retries in process. The
 service records which one it got, so an operator reading a 503 knows whether to
 wait or to go change a rule. The worker-only process exits either way, but a
 denial is a crash loop that restarting cannot end, and that log line is the only
@@ -140,7 +143,10 @@ async function startWithRetry(build: () => Worker): Promise<Worker> {
             return worker;
         }
         catch (error) {
-            if (error instanceof DistributionDeniedError) {
+            if (
+                error instanceof DistributionDeniedError ||
+                (error instanceof HttpError && [401, 403].includes(error.statusCode))
+            ) {
                 throw error;
             }
             logger.warn("the replicator did not answer; building another worker", { error });
@@ -171,5 +177,5 @@ page recommends is served by one worker, built once.
   rebuilds nothing.
 - **A bound** costs that recovery: the pending call is gone and the worker is
   spent. It buys a boot that settles.
-- **Retrying in process** costs a factory, and it burns on the one rejection
-  that retrying cannot fix.
+- **Retrying in process** costs a factory, and it burns on the rejections that
+  retrying cannot fix.
